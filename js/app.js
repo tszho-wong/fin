@@ -2223,7 +2223,7 @@
     }
 
     // Branding & System Form
-   const brandingForm = document.getElementById('brandingForm');
+const brandingForm = document.getElementById('brandingForm');
 if (brandingForm) {
   brandingForm.addEventListener('submit', (e) => {
     e.preventDefault();
