@@ -262,15 +262,117 @@
     else if (ui.view === 'settings') root.innerHTML = renderSettingsView(state);
 
     bindViewEvents(state);
-     
-  }
-root.addEventListener('click', async (e) => {
+
+     root.onclick = async (e) => {
   const el = e.target.closest('[data-action]');
   if (!el || !root.contains(el)) return;
   const action = el.dataset.action;
   const id = el.dataset.id;
-  // move your existing if/else if action handlers here
-});
+
+  if (action === 'go-statement') navigate('statement');
+  else if (action === 'go-wellbeing') navigate('wellbeing');
+  else if (action === 'go-transactions') navigate('transactions');
+  else if (action === 'go-accounts') navigate('accounts');
+  else if (action === 'go-scenarios') navigate('scenarios');
+  else if (action === 'open-tx-modal') openTransactionModal(null, 'expense');
+  else if (action === 'open-refund-modal') openTransactionModal(null, 'refund');
+  else if (action === 'open-transfer-modal') openTransactionModal(null, 'transfer');
+  else if (action === 'open-tx-detail') openTransactionDetailModal(id);
+  else if (action === 'open-account-modal') openAccountModal(null);
+  else if (action === 'open-asset-modal') openAssetModal(null);
+  else if (action === 'open-csv-import') openCsvImportModal();
+  else if (action === 'edit-account') openAccountModal(state.accounts.find((a) => a.id === id));
+  else if (action === 'delete-account') {
+    if (confirm('Delete this bank account and its associated entries?')) {
+      Store.deleteAccount(id);
+      showSnackbar('Account deleted.');
+    }
+  } else if (action === 'view-acc-statement') {
+    ui.statementOpts.scope = `ACC:${id}`;
+    navigate('statement');
+  } else if (action === 'edit-asset') {
+    openAssetModal(state.assets.find((a) => a.id === id));
+  } else if (action === 'delete-asset') {
+    if (confirm('Remove this asset holding?')) {
+      Store.deleteAsset(id);
+      showSnackbar('Asset removed.');
+    }
+  } else if (action === 'print-statement') {
+    global.print();
+  } else if (action === 'export-stmt-excel') {
+    Export.exportStatementWorkbook(state, ui.statementOpts);
+    showSnackbar('Excel workbook (.xls) downloaded.');
+  } else if (action === 'export-tx-csv') {
+    Export.exportTransactionsCsv(state);
+    showSnackbar('CSV downloaded.');
+  } else if (action === 'export-json') {
+    Export.exportJsonBackup(state);
+    showSnackbar('JSON backup exported.');
+  } else if (action === 'trigger-json-import') {
+    document.getElementById('jsonImportInput').click();
+  } else if (action === 'reset-demo') {
+    if (confirm('Reload demo dataset?')) {
+      Store.resetDemo();
+      showSnackbar('Demo data reloaded.');
+    }
+  } else if (action === 'clear-all') {
+    if (confirm('Clear all data to start clean?')) {
+      Store.clearAll();
+      showSnackbar('Ledger cleared.');
+    }
+  } else if (action === 'save-fx-table') {
+    const nextRates = {};
+    root.querySelectorAll('[data-fx-code]').forEach((inp) => {
+      const v = Number(inp.value);
+      if (v > 0) nextRates[inp.dataset.fxCode] = v;
+    });
+    Store.updateFxRates(nextRates, 'Manual Edit');
+    showSnackbar('FX rates saved.');
+  } else if (action === 'fetch-live-fx') {
+    ui.fxBusy = true;
+    render();
+    try {
+      const res = await FX.fetchLiveUsdRates();
+      Store.updateFxRates(res.rates, res.source, res.updatedAt);
+      showSnackbar('Live FX rates updated.');
+    } catch (err) {
+      showSnackbar('Could not fetch live FX rates.');
+    } finally {
+      ui.fxBusy = false;
+      render();
+    }
+  } else if (action === 'trigger-sys-logo') {
+    document.getElementById('sysLogoUpload').click();
+  } else if (action === 'reset-sys-logo') {
+    Store.updateSystem({ logoDataUrl: '' });
+    showSnackbar('Logo reset.');
+  } else if (action === 'pick-theme-color') {
+    Store.updateSystem({ themeColor: el.dataset.color });
+    showSnackbar('Theme updated.');
+  } else if (action === 'add-scn-item') {
+    const d = ensureScenarioDraft(state);
+    d.items = d.items || [];
+    d.items.push({ label: '', amount: 0 });
+    render();
+  } else if (action === 'del-scn-item') {
+    const d = ensureScenarioDraft(state);
+    d.items.splice(Number(el.dataset.idx), 1);
+    render();
+  } else if (action === 'save-scenario') {
+    const d = ensureScenarioDraft(state);
+    Store.upsertScenario(Object.assign({}, d, { id: d.id || undefined }));
+    showSnackbar('Scenario saved.');
+  } else if (action === 'load-scenario') {
+    const found = (state.scenarios || []).find((s) => s.id === id);
+    if (found) {
+      ui.scenarioDraft = JSON.parse(JSON.stringify(found));
+      render();
+    }
+  } else if (action === 'delete-scenario') {
+    Store.deleteScenario(id);
+    showSnackbar('Scenario removed.');
+  }
+};
 
   /* ------------------------------------------------------------------------
      VIEW 1: CURRENT FINANCIAL STATUS OVERVIEW
