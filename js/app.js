@@ -262,7 +262,15 @@
     else if (ui.view === 'settings') root.innerHTML = renderSettingsView(state);
 
     bindViewEvents(state);
+     
   }
+root.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el || !root.contains(el)) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+  // move your existing if/else if action handlers here
+});
 
   /* ------------------------------------------------------------------------
      VIEW 1: CURRENT FINANCIAL STATUS OVERVIEW
