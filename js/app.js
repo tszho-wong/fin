@@ -1360,6 +1360,13 @@
     const tx = state.transactions.find((x) => x.id === txId);
     if (!tx) return;
 
+     const safeEsc = (Icons && typeof Icons.escapeHtml === 'function')
+  ? Icons.escapeHtml
+  : (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeIcon = (name, size) => (Icons && typeof Icons.icon === 'function') ? Icons.icon(name, size) : '';
+const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === 'function') ? Icons.renderBankLogo(account, small) : '';
+
+
     const base = state.profile.baseCurrency || 'USD';
     const acc = state.accounts.find((a) => a.id === tx.accountId);
     const toAcc = tx.toAccountId ? state.accounts.find((a) => a.id === tx.toAccountId) : null;
