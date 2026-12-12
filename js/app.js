@@ -2223,23 +2223,22 @@
     }
 
     // Branding & System Form
-    const brandingForm = document.getElementById('brandingForm');
-    if (brandingForm) {
-      brandingForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        Store.updateSystem({
-          appName: document.getElementById('sysAppName').value.trim() || 'Meridian Ledger',
-          appSubtitle: document.getElementById('sysAppSub').value.trim(),
-          language: document.getElementById('sysLangPref').value
-        });
-        Store.updateProfile({
-          holderName: document.getElementById('sysHolderName').value.trim() || 'Account Holder',
-          holderSubtitle: document.getElementById('sysHolderSub').value.trim(),
-          statementFooterNote: document.getElementById('sysFooterNote').value.trim()
-        });
-        showSnackbar('System settings saved.');
-      });
-    }
+   const brandingForm = document.getElementById('brandingForm');
+if (brandingForm) {
+  brandingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const appName = document.getElementById('sysAppName').value.trim() || 'Meridian Ledger';
+    const appSubtitle = document.getElementById('sysAppSub').value.trim();
+    const language = document.getElementById('sysLangPref').value;
+    const holderName = document.getElementById('sysHolderName').value.trim() || 'Account Holder';
+    const holderSubtitle = document.getElementById('sysHolderSub').value.trim();
+    const statementFooterNote = document.getElementById('sysFooterNote').value.trim();
+
+    Store.updateSystem({ appName, appSubtitle, language });
+    Store.updateProfile({ holderName, holderSubtitle, statementFooterNote });
+    showSnackbar('System settings saved.');
+  });
+}
 
     const sysLogoUp = document.getElementById('sysLogoUpload');
     if (sysLogoUp) {
