@@ -262,117 +262,7 @@
     else if (ui.view === 'settings') root.innerHTML = renderSettingsView(state);
 
     bindViewEvents(state);
-
-     root.onclick = async (e) => {
-  const el = e.target.closest('[data-action]');
-  if (!el || !root.contains(el)) return;
-  const action = el.dataset.action;
-  const id = el.dataset.id;
-
-  if (action === 'go-statement') navigate('statement');
-  else if (action === 'go-wellbeing') navigate('wellbeing');
-  else if (action === 'go-transactions') navigate('transactions');
-  else if (action === 'go-accounts') navigate('accounts');
-  else if (action === 'go-scenarios') navigate('scenarios');
-  else if (action === 'open-tx-modal') openTransactionModal(null, 'expense');
-  else if (action === 'open-refund-modal') openTransactionModal(null, 'refund');
-  else if (action === 'open-transfer-modal') openTransactionModal(null, 'transfer');
-  else if (action === 'open-tx-detail') openTransactionDetailModal(id);
-  else if (action === 'open-account-modal') openAccountModal(null);
-  else if (action === 'open-asset-modal') openAssetModal(null);
-  else if (action === 'open-csv-import') openCsvImportModal();
-  else if (action === 'edit-account') openAccountModal(state.accounts.find((a) => a.id === id));
-  else if (action === 'delete-account') {
-    if (confirm('Delete this bank account and its associated entries?')) {
-      Store.deleteAccount(id);
-      showSnackbar('Account deleted.');
-    }
-  } else if (action === 'view-acc-statement') {
-    ui.statementOpts.scope = `ACC:${id}`;
-    navigate('statement');
-  } else if (action === 'edit-asset') {
-    openAssetModal(state.assets.find((a) => a.id === id));
-  } else if (action === 'delete-asset') {
-    if (confirm('Remove this asset holding?')) {
-      Store.deleteAsset(id);
-      showSnackbar('Asset removed.');
-    }
-  } else if (action === 'print-statement') {
-    global.print();
-  } else if (action === 'export-stmt-excel') {
-    Export.exportStatementWorkbook(state, ui.statementOpts);
-    showSnackbar('Excel workbook (.xls) downloaded.');
-  } else if (action === 'export-tx-csv') {
-    Export.exportTransactionsCsv(state);
-    showSnackbar('CSV downloaded.');
-  } else if (action === 'export-json') {
-    Export.exportJsonBackup(state);
-    showSnackbar('JSON backup exported.');
-  } else if (action === 'trigger-json-import') {
-    document.getElementById('jsonImportInput').click();
-  } else if (action === 'reset-demo') {
-    if (confirm('Reload demo dataset?')) {
-      Store.resetDemo();
-      showSnackbar('Demo data reloaded.');
-    }
-  } else if (action === 'clear-all') {
-    if (confirm('Clear all data to start clean?')) {
-      Store.clearAll();
-      showSnackbar('Ledger cleared.');
-    }
-  } else if (action === 'save-fx-table') {
-    const nextRates = {};
-    root.querySelectorAll('[data-fx-code]').forEach((inp) => {
-      const v = Number(inp.value);
-      if (v > 0) nextRates[inp.dataset.fxCode] = v;
-    });
-    Store.updateFxRates(nextRates, 'Manual Edit');
-    showSnackbar('FX rates saved.');
-  } else if (action === 'fetch-live-fx') {
-    ui.fxBusy = true;
-    render();
-    try {
-      const res = await FX.fetchLiveUsdRates();
-      Store.updateFxRates(res.rates, res.source, res.updatedAt);
-      showSnackbar('Live FX rates updated.');
-    } catch (err) {
-      showSnackbar('Could not fetch live FX rates.');
-    } finally {
-      ui.fxBusy = false;
-      render();
-    }
-  } else if (action === 'trigger-sys-logo') {
-    document.getElementById('sysLogoUpload').click();
-  } else if (action === 'reset-sys-logo') {
-    Store.updateSystem({ logoDataUrl: '' });
-    showSnackbar('Logo reset.');
-  } else if (action === 'pick-theme-color') {
-    Store.updateSystem({ themeColor: el.dataset.color });
-    showSnackbar('Theme updated.');
-  } else if (action === 'add-scn-item') {
-    const d = ensureScenarioDraft(state);
-    d.items = d.items || [];
-    d.items.push({ label: '', amount: 0 });
-    render();
-  } else if (action === 'del-scn-item') {
-    const d = ensureScenarioDraft(state);
-    d.items.splice(Number(el.dataset.idx), 1);
-    render();
-  } else if (action === 'save-scenario') {
-    const d = ensureScenarioDraft(state);
-    Store.upsertScenario(Object.assign({}, d, { id: d.id || undefined }));
-    showSnackbar('Scenario saved.');
-  } else if (action === 'load-scenario') {
-    const found = (state.scenarios || []).find((s) => s.id === id);
-    if (found) {
-      ui.scenarioDraft = JSON.parse(JSON.stringify(found));
-      render();
-    }
-  } else if (action === 'delete-scenario') {
-    Store.deleteScenario(id);
-    showSnackbar('Scenario removed.');
   }
-};
 
   /* ------------------------------------------------------------------------
      VIEW 1: CURRENT FINANCIAL STATUS OVERVIEW
@@ -1470,12 +1360,11 @@
     const tx = state.transactions.find((x) => x.id === txId);
     if (!tx) return;
 
-     const safeEsc = (Icons && typeof Icons.escapeHtml === 'function')
-  ? Icons.escapeHtml
-  : (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeIcon = (name, size) => (Icons && typeof Icons.icon === 'function') ? Icons.icon(name, size) : '';
-const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === 'function') ? Icons.renderBankLogo(account, small) : '';
-
+    const safeEsc = (Icons && typeof Icons.escapeHtml === 'function')
+      ? Icons.escapeHtml
+      : (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeIcon = (name, size) => (Icons && typeof Icons.icon === 'function') ? Icons.icon(name, size) : '';
+    const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === 'function') ? Icons.renderBankLogo(account, small) : '';
 
     const base = state.profile.baseCurrency || 'USD';
     const acc = state.accounts.find((a) => a.id === tx.accountId);
@@ -1496,60 +1385,60 @@ const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === '
     const body = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--md-border-subtle);">
         <div style="display:flex;align-items:center;gap:12px;">
-          ${Icons.renderBankLogo(acc, false)}
+          ${safeLogo(acc, false)}
           <div>
-            <div style="font-size:17px;font-weight:600;">${esc(tx.merchant || catLabel)}</div>
-            <div style="font-size:12px;color:var(--md-text-secondary);">${esc(tx.date)} · ${esc(catLabel)}</div>
+            <div style="font-size:17px;font-weight:600;">${safeEsc(tx.merchant || catLabel)}</div>
+            <div style="font-size:12px;color:var(--md-text-secondary);">${safeEsc(tx.date)} · ${safeEsc(catLabel)}</div>
           </div>
         </div>
         <div class="mono" style="font-size:20px;font-weight:700;color:${tx.type === 'refund' ? 'var(--md-accent-purple)' : (tx.type === 'income' ? 'var(--md-positive)' : (tx.type === 'expense' ? 'var(--md-negative)' : 'var(--md-text-primary)'))};">
-          ${tx.type === 'income' || tx.type === 'refund' ? '+' : (tx.type === 'expense' ? '-' : '')}${esc(FX.formatMoney(tx.amount, tx.currency, { codeSuffix: true }))}
+          ${tx.type === 'income' || tx.type === 'refund' ? '+' : (tx.type === 'expense' ? '-' : '')}${safeEsc(FX.formatMoney(tx.amount, tx.currency, { codeSuffix: true }))}
         </div>
       </div>
 
       <div class="detail-kv-grid">
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('billOriginal'))}</div>
-          <div class="detail-kv-value mono">${esc(billText)}</div>
+          <div class="detail-kv-label">${safeEsc(t('billOriginal'))}</div>
+          <div class="detail-kv-value mono">${safeEsc(billText)}</div>
         </div>
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('settledAccount'))}</div>
-          <div class="detail-kv-value mono">${esc(settledText)}</div>
+          <div class="detail-kv-label">${safeEsc(t('settledAccount'))}</div>
+          <div class="detail-kv-value mono">${safeEsc(settledText)}</div>
         </div>
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('colAccount'))}</div>
-          <div class="detail-kv-value">${esc(acc ? acc.name : '—')}${toAcc ? ` → ${esc(toAcc.name)}` : ''}</div>
+          <div class="detail-kv-label">${safeEsc(t('colAccount'))}</div>
+          <div class="detail-kv-value">${safeEsc(acc ? acc.name : '—')}${toAcc ? ` → ${safeEsc(toAcc.name)}` : ''}</div>
         </div>
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('baseEquivalent', { base }))}</div>
-          <div class="detail-kv-value mono">${esc(FX.formatMoney(baseVal, base, { codeSuffix: true }))}</div>
+          <div class="detail-kv-label">${safeEsc(t('baseEquivalent', { base }))}</div>
+          <div class="detail-kv-value mono">${safeEsc(FX.formatMoney(baseVal, base, { codeSuffix: true }))}</div>
         </div>
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('lockedFx'))}</div>
-          <div class="detail-kv-value mono">1 ${esc(tx.currency)} = ${Number(tx.fxRateToBaseLocked || FX.getRate(tx.currency, base, state.fx.rates)).toFixed(4)} ${esc(tx.lockedBaseCurrency || base)}</div>
+          <div class="detail-kv-label">${safeEsc(t('lockedFx'))}</div>
+          <div class="detail-kv-value mono">1 ${safeEsc(tx.currency)} = ${Number(tx.fxRateToBaseLocked || FX.getRate(tx.currency, base, state.fx.rates)).toFixed(4)} ${safeEsc(tx.lockedBaseCurrency || base)}</div>
         </div>
         <div class="detail-kv-item">
-          <div class="detail-kv-label">${esc(t('referenceLabel'))}</div>
-          <div class="detail-kv-value mono">${esc(tx.reference || '—')}</div>
+          <div class="detail-kv-label">${safeEsc(t('referenceLabel'))}</div>
+          <div class="detail-kv-value mono">${safeEsc(tx.reference || '—')}</div>
         </div>
         ${linked ? `
           <div class="detail-kv-item" style="grid-column:1/-1;">
-            <div class="detail-kv-label">${esc(t('linkedExpense'))}</div>
-            <div class="detail-kv-value">${esc(linked.date)} · ${esc(linked.merchant || linked.category)} (${esc(FX.formatMoney(linked.amount, linked.currency, { codeSuffix: true }))})</div>
+            <div class="detail-kv-label">${safeEsc(t('linkedExpense'))}</div>
+            <div class="detail-kv-value">${safeEsc(linked.date)} · ${safeEsc(linked.merchant || linked.category)} (${safeEsc(FX.formatMoney(linked.amount, linked.currency, { codeSuffix: true }))})</div>
           </div>
         ` : ''}
         <div class="detail-kv-item" style="grid-column:1/-1;">
-          <div class="detail-kv-label">${esc(t('memoLabel'))}</div>
-          <div class="detail-kv-value">${esc(tx.description || '—')}</div>
+          <div class="detail-kv-label">${safeEsc(t('memoLabel'))}</div>
+          <div class="detail-kv-value">${safeEsc(tx.description || '—')}</div>
         </div>
       </div>
     `;
 
     const actions = `
-      <button type="button" class="btn btn-danger-outlined" id="detailDeleteBtn">${Icons.icon('delete', 16)}<span>${esc(t('deleteBtn'))}</span></button>
-      ${tx.type === 'expense' ? `<button type="button" class="btn btn-refund" id="detailRefundBtn">${Icons.icon('refund', 16)}<span>${esc(t('refundThisBtn'))}</span></button>` : ''}
-      <button type="button" class="btn btn-outlined" id="detailEditBtn">${Icons.icon('edit', 16)}<span>${esc(t('editBtn'))}</span></button>
-      <button type="button" class="btn btn-contained" id="detailCloseBtn">${esc(t('cancelBtn'))}</button>
+      <button type="button" class="btn btn-danger-outlined" id="detailDeleteBtn">${safeIcon('delete', 16)}<span>${safeEsc(t('deleteBtn'))}</span></button>
+      ${tx.type === 'expense' ? `<button type="button" class="btn btn-refund" id="detailRefundBtn">${safeIcon('refund', 16)}<span>${safeEsc(t('refundThisBtn'))}</span></button>` : ''}
+      <button type="button" class="btn btn-outlined" id="detailEditBtn">${safeIcon('edit', 16)}<span>${safeEsc(t('editBtn'))}</span></button>
+      <button type="button" class="btn btn-contained" id="detailCloseBtn">${safeEsc(t('cancelBtn'))}</button>
     `;
 
     openModal(t('entryDetails'), body, actions);
@@ -2159,116 +2048,116 @@ const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === '
   function bindViewEvents(state) {
     const root = document.getElementById('appRoot');
 
-    root.querySelectorAll('[data-action]').forEach((el) => {
-      el.addEventListener('click', async () => {
-        const action = el.dataset.action;
-        const id = el.dataset.id;
+    root.onclick = async (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el || !root.contains(el)) return;
+      const action = el.dataset.action;
+      const id = el.dataset.id;
 
-        if (action === 'go-statement') navigate('statement');
-        else if (action === 'go-wellbeing') navigate('wellbeing');
-        else if (action === 'go-transactions') navigate('transactions');
-        else if (action === 'go-accounts') navigate('accounts');
-        else if (action === 'go-scenarios') navigate('scenarios');
-        else if (action === 'open-tx-modal') openTransactionModal(null, 'expense');
-        else if (action === 'open-refund-modal') openTransactionModal(null, 'refund');
-        else if (action === 'open-transfer-modal') openTransactionModal(null, 'transfer');
-        else if (action === 'open-tx-detail') openTransactionDetailModal(id);
-        else if (action === 'open-account-modal') openAccountModal(null);
-        else if (action === 'open-asset-modal') openAssetModal(null);
-        else if (action === 'open-csv-import') openCsvImportModal();
-        else if (action === 'edit-account') openAccountModal(state.accounts.find((a) => a.id === id));
-        else if (action === 'delete-account') {
-          if (confirm('Delete this bank account and its associated entries?')) {
-            Store.deleteAccount(id);
-            showSnackbar('Account deleted.');
-          }
-        } else if (action === 'view-acc-statement') {
-          ui.statementOpts.scope = `ACC:${id}`;
-          navigate('statement');
-        } else if (action === 'edit-asset') {
-          openAssetModal(state.assets.find((a) => a.id === id));
-        } else if (action === 'delete-asset') {
-          if (confirm('Remove this asset holding?')) {
-            Store.deleteAsset(id);
-            showSnackbar('Asset removed.');
-          }
-        } else if (action === 'print-statement') {
-          global.print();
-        } else if (action === 'export-stmt-excel') {
-          Export.exportStatementWorkbook(state, ui.statementOpts);
-          showSnackbar('Excel workbook (.xls) downloaded.');
-        } else if (action === 'export-tx-csv') {
-          Export.exportTransactionsCsv(state);
-          showSnackbar('CSV downloaded.');
-        } else if (action === 'export-json') {
-          Export.exportJsonBackup(state);
-          showSnackbar('JSON backup exported.');
-        } else if (action === 'trigger-json-import') {
-          document.getElementById('jsonImportInput').click();
-        } else if (action === 'reset-demo') {
-          if (confirm('Reload demo dataset?')) {
-            Store.resetDemo();
-            showSnackbar('Demo data reloaded.');
-          }
-        } else if (action === 'clear-all') {
-          if (confirm('Clear all data to start clean?')) {
-            Store.clearAll();
-            showSnackbar('Ledger cleared.');
-          }
-        } else if (action === 'save-fx-table') {
-          const nextRates = {};
-          root.querySelectorAll('[data-fx-code]').forEach((inp) => {
-            const v = Number(inp.value);
-            if (v > 0) nextRates[inp.dataset.fxCode] = v;
-          });
-          Store.updateFxRates(nextRates, 'Manual Edit');
-          showSnackbar('FX rates saved.');
-        } else if (action === 'fetch-live-fx') {
-          ui.fxBusy = true;
-          render();
-          try {
-            const res = await FX.fetchLiveUsdRates();
-            Store.updateFxRates(res.rates, res.source, res.updatedAt);
-            showSnackbar('Live FX rates updated.');
-          } catch (err) {
-            showSnackbar('Could not fetch live FX rates.');
-          } finally {
-            ui.fxBusy = false;
-            render();
-          }
-        } else if (action === 'trigger-sys-logo') {
-          document.getElementById('sysLogoUpload').click();
-        } else if (action === 'reset-sys-logo') {
-          Store.updateSystem({ logoDataUrl: '' });
-          showSnackbar('Logo reset.');
-        } else if (action === 'pick-theme-color') {
-          Store.updateSystem({ themeColor: el.dataset.color });
-          showSnackbar('Theme updated.');
-        } else if (action === 'add-scn-item') {
-          const d = ensureScenarioDraft(state);
-          d.items = d.items || [];
-          d.items.push({ label: '', amount: 0 });
-          render();
-        } else if (action === 'del-scn-item') {
-          const d = ensureScenarioDraft(state);
-          d.items.splice(Number(el.dataset.idx), 1);
-          render();
-        } else if (action === 'save-scenario') {
-          const d = ensureScenarioDraft(state);
-          Store.upsertScenario(Object.assign({}, d, { id: d.id || undefined }));
-          showSnackbar('Scenario saved.');
-        } else if (action === 'load-scenario') {
-          const found = (state.scenarios || []).find((s) => s.id === id);
-          if (found) {
-            ui.scenarioDraft = JSON.parse(JSON.stringify(found));
-            render();
-          }
-        } else if (action === 'delete-scenario') {
-          Store.deleteScenario(id);
-          showSnackbar('Scenario removed.');
+      if (action === 'go-statement') navigate('statement');
+      else if (action === 'go-wellbeing') navigate('wellbeing');
+      else if (action === 'go-transactions') navigate('transactions');
+      else if (action === 'go-accounts') navigate('accounts');
+      else if (action === 'go-scenarios') navigate('scenarios');
+      else if (action === 'open-tx-modal') openTransactionModal(null, 'expense');
+      else if (action === 'open-refund-modal') openTransactionModal(null, 'refund');
+      else if (action === 'open-transfer-modal') openTransactionModal(null, 'transfer');
+      else if (action === 'open-tx-detail') openTransactionDetailModal(id);
+      else if (action === 'open-account-modal') openAccountModal(null);
+      else if (action === 'open-asset-modal') openAssetModal(null);
+      else if (action === 'open-csv-import') openCsvImportModal();
+      else if (action === 'edit-account') openAccountModal(state.accounts.find((a) => a.id === id));
+      else if (action === 'delete-account') {
+        if (confirm('Delete this bank account and its associated entries?')) {
+          Store.deleteAccount(id);
+          showSnackbar('Account deleted.');
         }
-      });
-    });
+      } else if (action === 'view-acc-statement') {
+        ui.statementOpts.scope = `ACC:${id}`;
+        navigate('statement');
+      } else if (action === 'edit-asset') {
+        openAssetModal(state.assets.find((a) => a.id === id));
+      } else if (action === 'delete-asset') {
+        if (confirm('Remove this asset holding?')) {
+          Store.deleteAsset(id);
+          showSnackbar('Asset removed.');
+        }
+      } else if (action === 'print-statement') {
+        global.print();
+      } else if (action === 'export-stmt-excel') {
+        Export.exportStatementWorkbook(state, ui.statementOpts);
+        showSnackbar('Excel workbook (.xls) downloaded.');
+      } else if (action === 'export-tx-csv') {
+        Export.exportTransactionsCsv(state);
+        showSnackbar('CSV downloaded.');
+      } else if (action === 'export-json') {
+        Export.exportJsonBackup(state);
+        showSnackbar('JSON backup exported.');
+      } else if (action === 'trigger-json-import') {
+        document.getElementById('jsonImportInput').click();
+      } else if (action === 'reset-demo') {
+        if (confirm('Reload demo dataset?')) {
+          Store.resetDemo();
+          showSnackbar('Demo data reloaded.');
+        }
+      } else if (action === 'clear-all') {
+        if (confirm('Clear all data to start clean?')) {
+          Store.clearAll();
+          showSnackbar('Ledger cleared.');
+        }
+      } else if (action === 'save-fx-table') {
+        const nextRates = {};
+        root.querySelectorAll('[data-fx-code]').forEach((inp) => {
+          const v = Number(inp.value);
+          if (v > 0) nextRates[inp.dataset.fxCode] = v;
+        });
+        Store.updateFxRates(nextRates, 'Manual Edit');
+        showSnackbar('FX rates saved.');
+      } else if (action === 'fetch-live-fx') {
+        ui.fxBusy = true;
+        render();
+        try {
+          const res = await FX.fetchLiveUsdRates();
+          Store.updateFxRates(res.rates, res.source, res.updatedAt);
+          showSnackbar('Live FX rates updated.');
+        } catch (err) {
+          showSnackbar('Could not fetch live FX rates.');
+        } finally {
+          ui.fxBusy = false;
+          render();
+        }
+      } else if (action === 'trigger-sys-logo') {
+        document.getElementById('sysLogoUpload').click();
+      } else if (action === 'reset-sys-logo') {
+        Store.updateSystem({ logoDataUrl: '' });
+        showSnackbar('Logo reset.');
+      } else if (action === 'pick-theme-color') {
+        Store.updateSystem({ themeColor: el.dataset.color });
+        showSnackbar('Theme updated.');
+      } else if (action === 'add-scn-item') {
+        const d = ensureScenarioDraft(state);
+        d.items = d.items || [];
+        d.items.push({ label: '', amount: 0 });
+        render();
+      } else if (action === 'del-scn-item') {
+        const d = ensureScenarioDraft(state);
+        d.items.splice(Number(el.dataset.idx), 1);
+        render();
+      } else if (action === 'save-scenario') {
+        const d = ensureScenarioDraft(state);
+        Store.upsertScenario(Object.assign({}, d, { id: d.id || undefined }));
+        showSnackbar('Scenario saved.');
+      } else if (action === 'load-scenario') {
+        const found = (state.scenarios || []).find((s) => s.id === id);
+        if (found) {
+          ui.scenarioDraft = JSON.parse(JSON.stringify(found));
+          render();
+        }
+      } else if (action === 'delete-scenario') {
+        Store.deleteScenario(id);
+        showSnackbar('Scenario removed.');
+      }
+    };
 
     // Wellbeing Dropdown Month
     const wbMonth = document.getElementById('wellbeingMonthPicker');
@@ -2340,22 +2229,22 @@ const safeLogo = (account, small) => (Icons && typeof Icons.renderBankLogo === '
     }
 
     // Branding & System Form
-const brandingForm = document.getElementById('brandingForm');
-if (brandingForm) {
-  brandingForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const appName = document.getElementById('sysAppName').value.trim() || 'Meridian Ledger';
-    const appSubtitle = document.getElementById('sysAppSub').value.trim();
-    const language = document.getElementById('sysLangPref').value;
-    const holderName = document.getElementById('sysHolderName').value.trim() || 'Account Holder';
-    const holderSubtitle = document.getElementById('sysHolderSub').value.trim();
-    const statementFooterNote = document.getElementById('sysFooterNote').value.trim();
+    const brandingForm = document.getElementById('brandingForm');
+    if (brandingForm) {
+      brandingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const appName = document.getElementById('sysAppName').value.trim() || 'Meridian Ledger';
+        const appSubtitle = document.getElementById('sysAppSub').value.trim();
+        const language = document.getElementById('sysLangPref').value;
+        const holderName = document.getElementById('sysHolderName').value.trim() || 'Account Holder';
+        const holderSubtitle = document.getElementById('sysHolderSub').value.trim();
+        const statementFooterNote = document.getElementById('sysFooterNote').value.trim();
 
-    Store.updateSystem({ appName, appSubtitle, language });
-    Store.updateProfile({ holderName, holderSubtitle, statementFooterNote });
-    showSnackbar('System settings saved.');
-  });
-}
+        Store.updateSystem({ appName, appSubtitle, language });
+        Store.updateProfile({ holderName, holderSubtitle, statementFooterNote });
+        showSnackbar('System settings saved.');
+      });
+    }
 
     const sysLogoUp = document.getElementById('sysLogoUpload');
     if (sysLogoUp) {
