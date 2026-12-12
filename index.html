@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Ledger — Multi-Currency Finance &amp; Statement Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/material2.css" />
+  <link rel="stylesheet" href="css/statement.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar (Material 2 Colored Header) -->
+    <header class="top-app-bar" id="topAppBar">
+      <div class="topbar-left">
+        <button class="icon-btn topbar-icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div class="brand-mark" id="brandMarkTrigger">
+          <div class="brand-icon" id="brandIconBox" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title" id="brandTitleText">Meridian Ledger</div>
+            <span class="brand-subtitle" id="brandSubtitleText">Multi-Currency Wealth &amp; Statements</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-pill" title="Interface Language">
+          <label for="globalLangSelect" id="langPillLabel">Lang</label>
+          <select id="globalLangSelect" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="zh-HK">繁體中文 (香港)</option>
+          </select>
+        </div>
+
+        <div class="topbar-pill" title="Reporting base currency">
+          <label for="globalBaseCurrency" id="basePillLabel">Base</label>
+          <select id="globalBaseCurrency" aria-label="Reporting Base Currency"></select>
+        </div>
+
+        <button class="btn topbar-cta-btn" id="quickStatementBtn">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          <span id="quickStatementLabel">Monthly Statement</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Material 2 Navigation Drawer -->
+    <aside class="nav-drawer" id="navDrawer" aria-label="Primary Navigation">
+      <div id="navDrawerContent"></div>
+      <div class="drawer-footer">
+        <div class="drawer-meta-card" id="drawerMetaCard"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content Outlet -->
+    <main class="main-content" id="appRoot" tabindex="-1"></main>
+  </div>
+
+  <!-- Extended Floating Action Button -->
+  <button class="fab" id="fabAddTx">
+    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    <span id="fabLabel">Record Entry</span>
+  </button>
+
+  <!-- Modal Dialog Host -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="md-dialog">
+      <div class="md-dialog-header">
+        <h2 class="md-dialog-title" id="modalTitle">Dialog</h2>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="modalBody"></div>
+      <div class="md-dialog-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Material 2 Snackbar -->
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+  <!-- Scripts loaded sequentially for both http:// and file:// compatibility -->
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/fx.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/statement.js"></script>
+  <script defer src="js/export.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
