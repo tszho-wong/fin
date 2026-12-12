@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Meridian Ledger — Google Material Design 2 Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Dynamic Brand Theme Colors (overridden cleanly by System Branding Panel) */
+  --md-primary: #1a73e8;
+  --md-primary-hover: #1765cc;
+  --md-primary-dark: #1557b0;
+  --md-primary-light: #e8f0fe;
+  --md-primary-tint: rgba(26, 115, 232, 0.08);
+  --md-primary-tint-strong: rgba(26, 115, 232, 0.14);
+
+  /* Rich Material 2 Secondary & Supporting Accents */
+  --md-secondary: #00897b;
+  --md-secondary-light: #e0f2f1;
+  --md-accent-purple: #7b1fa2;
+  --md-accent-purple-bg: #f3e5f5;
+  --md-accent-amber: #f9ab00;
+  --md-accent-indigo: #3949ab;
+  --md-accent-indigo-bg: #e8eaf6;
+  --md-accent-cyan: #0097a7;
+  --md-accent-cyan-bg: #e0f7fa;
+
+  /* Surface & Background Hierarchy */
+  --md-bg: #f4f6f9;
+  --md-surface: #ffffff;
+  --md-surface-variant: #f1f3f4;
+  --md-surface-hover: #f5f8fd;
+  --md-border: #dadce0;
+  --md-border-subtle: #e8eaed;
+
+  /* Text Hierarchy */
+  --md-text-primary: #202124;
+  --md-text-secondary: #5f6368;
+  --md-text-muted: #80868b;
+  --md-text-on-primary: #ffffff;
+
+  /* Semantic Financial Colors */
+  --md-positive: #137333;
+  --md-positive-bg: #e6f4ea;
+  --md-negative: #c5221f;
+  --md-negative-bg: #fce8e6;
+  --md-warning: #b06000;
+  --md-warning-bg: #fef7e0;
+  --md-info: #1967d2;
+  --md-info-bg: #e8f0fe;
+
+  /* Chart Palette (Material 2 Categorical) */
+  --chart-1: #1a73e8;
+  --chart-2: #00897b;
+  --chart-3: #f9ab00;
+  --chart-4: #e37400;
+  --chart-5: #8e24aa;
+  --chart-6: #d93025;
+  --chart-7: #00acc1;
+  --chart-8: #5f6368;
+
+  /* Typography (English + Traditional Chinese HK) */
+  --font-sans: "Roboto", "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Material 2 Elevation Shadows */
+  --dp-0: none;
+  --dp-1: 0 1px 2px 0 rgba(60, 64, 67, 0.25), 0 1px 3px 1px rgba(60, 64, 67, 0.12);
+  --dp-2: 0 1px 3px 0 rgba(60, 64, 67, 0.25), 0 2px 6px 2px rgba(60, 64, 67, 0.14);
+  --dp-4: 0 2px 4px -1px rgba(60, 64, 67, 0.2), 0 4px 5px 0 rgba(60, 64, 67, 0.14), 0 1px 10px 0 rgba(60, 64, 67, 0.12);
+  --dp-6: 0 3px 5px -1px rgba(60, 64, 67, 0.2), 0 6px 10px 0 rgba(60, 64, 67, 0.14), 0 1px 18px 0 rgba(60, 64, 67, 0.12);
+  --dp-8: 0 5px 5px -3px rgba(60, 64, 67, 0.2), 0 8px 10px 1px rgba(60, 64, 67, 0.14), 0 3px 14px 2px rgba(60, 64, 67, 0.12);
+
+  /* Radii & Dimensions */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --topbar-height: 64px;
+  --drawer-width: 260px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-med: 240ms;
+}
