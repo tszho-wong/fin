@@ -8,7 +8,7 @@
   const DICT = {
     en: {
       // Topbar & Navigation
-      langLabel: 'Lang',
+      langLabel: 'Language',
       baseLabel: 'Base',
       monthlyStatement: 'Monthly Statement',
       recordEntry: 'Record Entry',
